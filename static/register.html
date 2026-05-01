@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — My Journal</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f5f0eb;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+    .logo { text-align: center; font-size: 2.5rem; margin-bottom: 0.5rem; }
+    h1 { text-align: center; font-size: 1.6rem; color: #5c6bc0; margin-bottom: 0.25rem; }
+    .subtitle { text-align: center; color: #999; font-size: 0.9rem; margin-bottom: 2rem; }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 0.35rem;
+      margin-top: 1.1rem;
+    }
+    .optional { color: #bbb; font-weight: 400; font-size: 0.8rem; }
+    input {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+      color: #333;
+    }
+    input:focus { border-color: #5c6bc0; }
+    button {
+      width: 100%;
+      padding: 0.75rem;
+      background: #5c6bc0;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 1.6rem;
+      transition: background 0.2s;
+    }
+    button:hover { background: #4a5aad; }
+    button:disabled { background: #a5b1e8; cursor: not-allowed; }
+    .link-row { text-align: center; margin-top: 1.2rem; font-size: 0.9rem; color: #888; }
+    .link-row a { color: #5c6bc0; text-decoration: none; font-weight: 600; }
+    .link-row a:hover { text-decoration: underline; }
+    .alert {
+      border-radius: 8px;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.9rem;
+      margin-top: 1rem;
+      display: none;
+    }
+    .alert-error { background: #fde8e8; color: #c0392b; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">📔</div>
+    <h1>My Journal</h1>
+    <p class="subtitle">Create your account</p>
+
+    <form id="form">
+      <label for="name">Display Name <span class="optional">(optional)</span></label>
+      <input id="name" type="text" placeholder="Alice">
+
+      <label for="username">Username</label>
+      <input id="username" type="text" placeholder="alice123" required autocomplete="username">
+
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="••••••••" required autocomplete="new-password" minlength="6">
+
+      <button type="submit" id="btn">Create Account</button>
+    </form>
+
+    <div id="error" class="alert alert-error"></div>
+    <p class="link-row">Already have an account? <a href="/static/login.html">Log in</a></p>
+  </div>
+
+  <script>
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn');
+      const errorEl = document.getElementById('error');
+      errorEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Creating…';
+
+      try {
+        const nameVal = document.getElementById('name').value.trim();
+        const res = await fetch('/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('username').value.trim(),
+            password: document.getElementById('password').value,
+            name: nameVal || null,
+          }),
+        });
+
+        if (res.ok) {
+          window.location.href = '/static/login.html?registered=1';
+        } else {
+          const data = await res.json();
+          errorEl.textContent = data.detail || 'Registration failed.';
+          errorEl.style.display = 'block';
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Create Account';
+      }
+    });
+  </script>
+</body>
+</html>

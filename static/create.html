@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Entry — My Journal</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f5f0eb; color: #333; min-height: 100vh; }
+
+    .navbar {
+      background: #fff;
+      padding: 0 2rem;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      position: sticky;
+      top: 0;
+    }
+    .navbar-brand { font-size: 1.3rem; font-weight: 700; color: #5c6bc0; text-decoration: none; }
+    .back-link { font-size: 0.9rem; color: #5c6bc0; text-decoration: none; font-weight: 600; }
+    .back-link:hover { text-decoration: underline; }
+
+    .container { max-width: 680px; margin: 2rem auto; padding: 0 1rem; }
+    h2 { font-size: 1.4rem; color: #444; margin-bottom: 1.5rem; font-weight: 700; }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 2rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+
+    .field { margin-bottom: 1.2rem; }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 0.4rem;
+    }
+    .optional { color: #bbb; font-weight: 400; font-size: 0.8rem; }
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      color: #333;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus { border-color: #5c6bc0; }
+    textarea { resize: vertical; min-height: 160px; line-height: 1.6; }
+
+    .hint { font-size: 0.78rem; color: #aaa; margin-top: 0.3rem; }
+
+    .checkbox-row { display: flex; align-items: center; gap: 0.5rem; }
+    .checkbox-row input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-color: #5c6bc0; }
+    .checkbox-row label { margin: 0; cursor: pointer; font-weight: 400; color: #555; font-size: 0.95rem; }
+
+    .actions { display: flex; gap: 0.75rem; margin-top: 1.6rem; }
+    .btn-save {
+      flex: 1;
+      padding: 0.72rem;
+      background: #5c6bc0;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-save:hover { background: #4a5aad; }
+    .btn-save:disabled { background: #a5b1e8; cursor: not-allowed; }
+    .btn-cancel {
+      padding: 0.72rem 1.4rem;
+      background: transparent;
+      color: #777;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .btn-cancel:hover { border-color: #bbb; color: #555; }
+
+    .alert-error {
+      background: #fde8e8;
+      color: #c0392b;
+      border-radius: 8px;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.9rem;
+      margin-top: 1rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/static/dashboard.html" class="navbar-brand">📔 My Journal</a>
+    <a href="/static/dashboard.html" class="back-link">← Back</a>
+  </nav>
+
+  <div class="container">
+    <h2>New Entry</h2>
+    <div class="card">
+      <form id="form">
+        <div class="field">
+          <label for="title">Title <span class="optional">(optional)</span></label>
+          <input type="text" id="title" placeholder="What's this entry about?">
+        </div>
+
+        <div class="field">
+          <label for="content">Content <span style="color:#e53e3e">*</span></label>
+          <textarea id="content" placeholder="Write your thoughts…" required></textarea>
+        </div>
+
+        <div class="field">
+          <label for="mood">Mood <span class="optional">(optional)</span></label>
+          <select id="mood">
+            <option value="">— Select mood —</option>
+            <option value="happy">😊 Happy</option>
+            <option value="sad">😢 Sad</option>
+            <option value="neutral">😐 Neutral</option>
+            <option value="anxious">😰 Anxious</option>
+            <option value="excited">🤩 Excited</option>
+            <option value="grateful">🙏 Grateful</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="tags">Tags <span class="optional">(optional)</span></label>
+          <input type="text" id="tags" placeholder="work, personal, ideas">
+          <p class="hint">Separate multiple tags with commas. New tags are created automatically.</p>
+        </div>
+
+        <div class="field">
+          <div class="checkbox-row">
+            <input type="checkbox" id="is_favorite">
+            <label for="is_favorite">⭐ Mark as favorite</label>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn-save" id="btn">Save Entry</button>
+          <a href="/static/dashboard.html" class="btn-cancel">Cancel</a>
+        </div>
+      </form>
+      <div id="error" class="alert-error"></div>
+    </div>
+  </div>
+
+  <script>
+    async function checkAuth() {
+      const res = await fetch('/auth/me', { credentials: 'include' });
+      if (!res.ok) window.location.href = '/static/login.html';
+    }
+    checkAuth();
+
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn');
+      const errorEl = document.getElementById('error');
+      errorEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Saving…';
+
+      const rawTags = document.getElementById('tags').value;
+      const tag_names = rawTags.split(',').map(t => t.trim()).filter(Boolean);
+
+      try {
+        const res = await fetch('/journal/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            title: document.getElementById('title').value.trim() || null,
+            content: document.getElementById('content').value,
+            mood: document.getElementById('mood').value || null,
+            is_favorite: document.getElementById('is_favorite').checked,
+            tag_names,
+          }),
+        });
+
+        if (res.ok) {
+          window.location.href = '/static/dashboard.html';
+        } else {
+          const data = await res.json();
+          errorEl.textContent = data.detail || 'Failed to save entry.';
+          errorEl.style.display = 'block';
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Entry';
+      }
+    });
+  </script>
+</body>
+</html>
